@@ -114,6 +114,62 @@ test("OpenRouter is asked for the strict schema", () =>
     assert.deepStrictEqual(body.reasoning, { enabled: false });
   }));
 
+test("OpenRouter text calls pin the cheapest providers for the model", () =>
+  withKeys({ OPENROUTER_API_KEY: "or" }, async () => {
+    const { chat } = require("../scripts/llm");
+    let body;
+    await chat({
+      messages: [{ role: "user", content: "hi" }],
+      fetchImpl: async (url, options) => {
+        body = JSON.parse(options.body);
+        return ok(completion('{"ok":true}'))();
+      },
+    });
+    assert.deepStrictEqual(body.provider, {
+      sort: "price",
+      allow_fallbacks: true,
+      only: ["baidu", "ornn", "wafer"],
+    });
+  }));
+
+test("OpenRouter routes the artwork vision model by price, not to text providers", () =>
+  withKeys({ OPENROUTER_API_KEY: "or" }, async () => {
+    const { chat } = require("../scripts/llm");
+    let body;
+    await chat({
+      messages: [{ role: "user", content: "hi" }],
+      models: { openrouter: "google/gemini-2.5-flash-lite" },
+      fetchImpl: async (url, options) => {
+        body = JSON.parse(options.body);
+        return ok(completion('{"ok":true}'))();
+      },
+    });
+    // The vision model is not served by the DeepSeek text providers; pinning
+    // only those would 404 every artwork read.
+    assert.deepStrictEqual(body.provider, { sort: "price", allow_fallbacks: true });
+  }));
+
+test("OPENROUTER_PROVIDERS overrides the cheapest list for text models", () =>
+  withKeys({ OPENROUTER_API_KEY: "or" }, async () => {
+    const saved = process.env.OPENROUTER_PROVIDERS;
+    process.env.OPENROUTER_PROVIDERS = "baidu, ornn";
+    try {
+      const { chat } = require("../scripts/llm");
+      let body;
+      await chat({
+        messages: [{ role: "user", content: "hi" }],
+        fetchImpl: async (url, options) => {
+          body = JSON.parse(options.body);
+          return ok(completion('{"ok":true}'))();
+        },
+      });
+      assert.deepStrictEqual(body.provider.only, ["baidu", "ornn"]);
+    } finally {
+      if (saved == null) delete process.env.OPENROUTER_PROVIDERS;
+      else process.env.OPENROUTER_PROVIDERS = saved;
+    }
+  }));
+
 test("an empty answer is a failure, so the next provider is tried", () =>
   withKeys(
     { DEEPSEEK_API_KEY: "ds", OPENROUTER_API_KEY: "or" },

@@ -49,6 +49,33 @@ const DEEPSEEK_OUTPUT_USD_PER_MTOK = Number(
 );
 
 /**
+ * OpenRouter routing, sent as the `provider` field of the request.
+ *
+ * `sort: "price"` weighs the cheapest endpoint most heavily and
+ * `allow_fallbacks` keeps the request alive when the chosen provider refuses
+ * it. The cheapest endpoints differ by model, so `only` is named per model:
+ * the three cheapest endpoints OpenRouter lists for each DeepSeek model this
+ * site calls. A model with no entry — the artwork vision model, for one — is
+ * left with every endpoint rather than pinned to providers that do not serve
+ * it. OPENROUTER_PROVIDERS overrides the slugs for the text models.
+ */
+const OPENROUTER_ONLY = {
+  "deepseek/deepseek-v4-flash": ["cohere", "deepinfra", "streamlake"],
+  "deepseek/deepseek-v4.1-flash-1214": ["baidu", "ornn", "wafer"],
+};
+
+function openRouterRouting(model) {
+  const base = { sort: "price", allow_fallbacks: true };
+  const cheapest = OPENROUTER_ONLY[model];
+  if (!cheapest) return base;
+  const override = String(process.env.OPENROUTER_PROVIDERS || "")
+    .split(",")
+    .map((slug) => slug.trim())
+    .filter(Boolean);
+  return { ...base, only: override.length ? override : cheapest };
+}
+
+/**
  * The providers to try, in order. A provider with no key is skipped.
  *
  * `prepare` shapes one request for the provider: the body a caller builds is
@@ -86,13 +113,19 @@ const PROVIDERS = [
     label: "OpenRouter",
     key: () => process.env.OPENROUTER_API_KEY,
     url: () => "https://openrouter.ai/api/v1/chat/completions",
-    model: () => process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4-flash",
+    model: () =>
+      process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4.1-flash-1214",
     prepare: (body, schema) => ({
       ...body,
       ...(schema
         ? { response_format: { type: "json_schema", json_schema: schema } }
         : {}),
       reasoning: { enabled: false },
+      provider: openRouterRouting(
+        body.model ||
+          process.env.OPENROUTER_MODEL ||
+          "deepseek/deepseek-v4.1-flash-1214",
+      ),
     }),
     // OpenRouter bills per request and says so in the usage block.
     cost: (usage) => (typeof usage.cost === "number" ? usage.cost : 0),
@@ -322,6 +355,7 @@ async function chat({
 
 module.exports = {
   READER_ID,
+  openRouterRouting,
   indexedResults,
   shapeText,
   PROVIDERS,
