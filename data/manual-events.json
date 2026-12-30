@@ -67,5 +67,41 @@
       "cabaret"
     ],
     "form": "cabaret"
+  },
+  {
+    "id": "the-fountain-sexual-wishes",
+    "title": "The Fountain, Sexual Wishes",
+    "producer": "James Cale and Sara Cowdell",
+    "venue": "The Old Hairdresser's",
+    "venueId": "old-hairdressers",
+    "date": "2027-01-07",
+    "time": "19:30",
+    "description": "The end of a watering can is called a rose. In a new performance work, James Cale & Sara Cowdell are the only lovers alive, going to great, yet pathetic lengths for romance. Relating the baroque to idealised modern desire, we will combine dance & performance art for a night of unyielding passion & despair. Doors 7pm, show starts 7.30pm. Ages 18+. The Old Hairdresser's, Renfield Lane, Glasgow, G2 5AR.",
+    "ticketUrl": "https://www.outsavvy.com/event/42094/the-fountain-sexual-wishes",
+    "pricing": {
+      "from": 10,
+      "to": 20,
+      "concession": 5,
+      "concessionTo": null,
+      "free": false,
+      "payWhatYouLike": false,
+      "text": "£5 concession / £10 general / £20 benefactor, plus booking fee. Tickets also available on the door.",
+      "read": "supplied"
+    },
+    "image": "/images/the-fountain-sexual-wishes.webp",
+    "imageAlt": "James Cale in the publicity photograph for The Fountain, Sexual Wishes.",
+    "imageCredit": "Photo by Sara Cowdell",
+    "performances": [
+      {
+        "date": "2027-01-07",
+        "time": "19:30"
+      }
+    ],
+    "accessibility": "The venue has stairs. Free ticket for an assistant. Service animals welcome.",
+    "checkedAt": "2026-12-30",
+    "tags": [
+      "dance"
+    ],
+    "form": "dance"
   }
 ]
