@@ -82,7 +82,7 @@ async function ask(file) {
     // every image rather than read one.
     models: {
       deepseek: process.env.DEEPSEEK_ARTWORK_MODEL || "deepseek-flash",
-      openrouter: process.env.ARTWORK_MODEL || "google/gemini-2.5-flash-lite",
+      openrouter: process.env.ARTWORK_MODEL || "openrouter/free",
     },
     messages: [
       {
