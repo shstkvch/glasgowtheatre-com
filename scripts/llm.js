@@ -59,6 +59,8 @@ const DEEPSEEK_OUTPUT_USD_PER_MTOK = Number(
  * left with every endpoint rather than pinned to providers that do not serve
  * it. OPENROUTER_PROVIDERS overrides the slugs for the text models.
  */
+const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+
 const OPENROUTER_ONLY = {
   "deepseek/deepseek-v4-flash": ["cohere", "deepinfra", "streamlake"],
   "deepseek/deepseek-v4.1-flash-1214": ["baidu", "ornn", "wafer"],
@@ -113,8 +115,7 @@ const PROVIDERS = [
     label: "OpenRouter",
     key: () => process.env.OPENROUTER_API_KEY,
     url: () => "https://openrouter.ai/api/v1/chat/completions",
-    model: () =>
-      process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4.1-flash-1214",
+    model: () => process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
     prepare: (body, schema) => ({
       ...body,
       ...(schema
@@ -122,9 +123,7 @@ const PROVIDERS = [
         : {}),
       reasoning: { enabled: false },
       provider: openRouterRouting(
-        body.model ||
-          process.env.OPENROUTER_MODEL ||
-          "deepseek/deepseek-v4.1-flash-1214",
+        body.model || process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
       ),
     }),
     // OpenRouter bills per request and says so in the usage block.
